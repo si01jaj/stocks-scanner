@@ -74,10 +74,32 @@ def test_api_gratuita_deshabilitada_tampoco_esta_disponible():
 def test_cada_api_devuelve_su_propia_clave(monkeypatch):
     """Regresión: el enriquecimiento cogía 'la primera clave que hubiera'."""
     monkeypatch.delenv("FINNHUB_API_KEY", raising=False)
-    monkeypatch.delenv("ALPHA_VANTAGE_API_KEY", raising=False)
     config = {
-        "alpha_vantage": {"key": "CLAVE-DE-ALPHA-VANTAGE", "enabled": True},
+        "polygon": {"key": "CLAVE-DE-OTRO-PROVEEDOR", "enabled": True},
         "finnhub": {"key": None, "enabled": True},
     }
     assert ac.get_api_key("finnhub", config) is None
-    assert ac.get_api_key("alpha_vantage", config) == "CLAVE-DE-ALPHA-VANTAGE"
+    assert ac.get_api_key("polygon", config) == "CLAVE-DE-OTRO-PROVEEDOR"
+    assert ac.get_api_key("inexistente", config) is None
+
+
+def test_el_registro_no_lleva_metadatos_sin_lector():
+    """Tier, coste, cuotas y notas se fueron con la capa de APIs: si vuelven, algo
+    está declarándolas sin que nadie las lea."""
+    muertos = {"tier", "cost", "rate_limit_per_minute", "rate_limit_per_day",
+               "rate_limit_per_month", "delay_between_calls_sec", "notes"}
+    for api_id, meta in ac.API_REGISTRY.items():
+        assert not (muertos & set(meta)), f"{api_id} declara campos sin lector: {muertos & set(meta)}"
+
+
+def test_solo_se_declaran_apis_que_el_codigo_nombra():
+    """Cada API del registro debe aparecer en el código vivo (o ser yfinance/apewisdom,
+    que van por librería). Evita volver a llenar el fichero de proveedores muertos."""
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parents[1]
+    vivo = "".join(p.read_text(encoding="utf-8") for p in
+                   list((raiz / "scripts").glob("*.py")) + list((raiz / "api").glob("*.py"))
+                   if p.name != "api_config.py")
+    for api_id in ac.API_REGISTRY:
+        assert api_id in vivo, f"{api_id} está en el registro y no lo usa nadie"
