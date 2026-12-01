@@ -6,16 +6,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
-
+# Dependencias en una sola capa: el toolchain de compilación se purga antes de cerrarla,
+# así no viaja en la imagen final (build-essential son ~300 MB).
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Opcional: pandas-ta para indicadores avanzados. technical_analysis.py
-# funciona sin él (implementación propia de RSI / ATR / MACD).
-RUN pip install --no-cache-dir pandas-ta 2>/dev/null || echo "pandas-ta optional, using built-in TA"
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends build-essential; \
+    pip install --no-cache-dir -r requirements.txt; \
+    pip install --no-cache-dir pandas-ta || echo "pandas-ta optional, usando la TA propia"; \
+    apt-get purge -y --auto-remove build-essential; \
+    rm -rf /var/lib/apt/lists/*
 
 COPY . .
 

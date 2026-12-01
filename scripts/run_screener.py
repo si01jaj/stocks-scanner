@@ -24,9 +24,7 @@ _project_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
-from scripts.api_caller import call_api, call_with_fallback
 from scripts.api_config import load_config, is_api_available, get_api_key
-from scripts.usage_tracker import get_tracker
 from scripts.technical_analysis import _compute_rsi
 
 REPORTS_DIR = os.path.join(_project_root, "data", "reports")
@@ -1251,12 +1249,6 @@ def main():
                 json.dump(resultado, f, indent=2, ensure_ascii=False, default=str)
             print(f"Resultado guardado en: {args.output}")
 
-        # Usage report
-        try:
-            tracker = get_tracker()
-            tracker.print_daily_report()
-        except Exception:
-            pass
 
 
 if __name__ == "__main__":

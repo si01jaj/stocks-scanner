@@ -8,3 +8,10 @@ data/reports/*.json
 logs/*.jsonl
 **/__pycache__/**
 *.egg-info
+tests/
+logs/
+data/
+*.md
+pytest.ini
+requirements-dev.txt
+scripts/experimental/

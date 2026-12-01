@@ -13,6 +13,7 @@ data/*.db-shm
 data/*.db-wal
 logs/*.jsonl
 logs/*.json
+logs/*.log
 
 # Config (contains API keys)
 config/api_keys.json
