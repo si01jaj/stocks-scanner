@@ -164,8 +164,8 @@ python -m pytest -q
 
 Cubren: RSI (incluida la serie monótona que devolvía 50), máximos derivados de
 los pesos, volumen con dirección, empate → neutro, RSI extremo sin invertir la
-clasificación, `entry_exit` sin precios negativos, config corrupta sin
-recursión, `enabled`, histórico (retornos/MFE/MAE) y los endpoints de la API.
+clasificación, config corrupta sin recursión, `enabled`, histórico
+(retornos/MFE/MAE) y los endpoints de la API.
 
 ---
 
