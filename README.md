@@ -81,9 +81,12 @@ docker compose up -d --build
 curl -s localhost:8030/api/status
 ```
 
-El contenedor corre como usuario sin privilegios (`scanner`, uid 10001), tiene
-healthcheck sobre `/api/status` y publica sólo en loopback: la exposición
-externa va por cloudflared/traefik.
+El contenedor corre como usuario sin privilegios (`scanner`, uid **10000**, el mismo
+`hermes` del host que es dueño del repo: así `data/` y `logs/` siempre son suyos), su
+healthcheck comprueba `/api/status` **y** que `data/` y `logs/` se pueden escribir
+(`scripts/healthcheck.py`), y publica sólo en loopback: la exposición externa va por
+cloudflared/traefik. Si clonas el repo con otro usuario, `chown -R 10000:10000 data logs`
+antes de arrancar.
 
 ---
 

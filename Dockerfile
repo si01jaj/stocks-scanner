@@ -20,9 +20,13 @@ RUN set -eux; \
 COPY . .
 
 # Directorios de datos + config de ejemplo + usuario sin privilegios
+# uid 10000 = usuario `hermes` del host, dueño del repo: así un `chown -R hermes`
+# del árbol (o cualquier git como hermes) no deja data/ ni logs/ sin escritura
+# para el contenedor (con 10001 pasó del 7 al 22-dic-2026: reportes y SQLite
+# fallaban con PermissionError y el contenedor seguía healthy).
 RUN mkdir -p data/reports data/.cache logs \
     && python -c "from scripts.api_config import init_config; init_config()" \
-    && useradd --create-home --uid 10001 --shell /usr/sbin/nologin scanner \
+    && useradd --create-home --uid 10000 --shell /usr/sbin/nologin scanner \
     && chown -R scanner:scanner /app
 
 # El contenedor no corre como root: el proceso sólo necesita escribir data/ y logs/
@@ -30,7 +34,9 @@ USER scanner
 
 EXPOSE 8080
 
+# No basta con que /api/status conteste: también comprueba que data/ y logs/ se
+# pueden escribir, para que un problema de permisos lo marque unhealthy.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import sys,urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8080/api/status', timeout=3); sys.exit(0 if r.status == 200 else 1)"
+    CMD ["python", "scripts/healthcheck.py"]
 
 CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8080"]
